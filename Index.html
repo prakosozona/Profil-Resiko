@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil Risiko Investasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0F1F3D;
+    --navy-mid: #1A3260;
+    --navy-light: #2A4A8A;
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --slate: #E8EDF5;
+    --slate-dark: #CBD5E8;
+    --text: #1A2640;
+    --text-soft: #4A5568;
+    --white: #FFFFFF;
+    --success: #2D7D52;
+    --warning: #C07B1A;
+    --danger: #B83232;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--slate);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1e3a5f 100%);
+    color: white;
+    padding: 36px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -30px;
+    width: 160px; height: 160px;
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: 50%;
+  }
+  .header-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    background: white;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--slate-dark);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+  .progress-pct { font-size: 12px; font-weight: 700; color: var(--navy); }
+  .progress-bar-bg {
+    height: 6px;
+    background: var(--slate);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s ease, background 0.5s ease;
+    background: linear-gradient(90deg, var(--success), var(--gold));
+  }
+  .dimension-dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    justify-content: center;
+  }
+  .dim-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--slate-dark);
+    transition: all 0.3s;
+  }
+  .dim-dot.active { background: var(--gold); transform: scale(1.3); }
+  .dim-dot.done { background: var(--navy); }
+
+  /* MAIN */
+  .main { max-width: 680px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  /* DIMENSION CARD */
+  .dim-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(15,31,61,0.08);
+    margin-bottom: 20px;
+    display: none;
+  }
+  .dim-card.active { display: block; animation: slideIn 0.35s ease; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dim-header {
+    background: var(--navy);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .dim-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .dim-title-wrap {}
+  .dim-number {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+  .dim-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: white;
+    font-weight: 600;
+  }
+  .dim-subtitle { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  .dim-body { padding: 24px; }
+
+  .question-block { margin-bottom: 28px; }
+  .question-block:last-child { margin-bottom: 0; }
+
+  .q-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-soft);
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1.5px solid var(--slate-dark);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--slate);
+  }
+  .opt:hover { border-color: var(--gold-light); background: #fdf9f0; }
+  .opt.selected {
+    border-color: var(--navy);
+    background: #f0f4fa;
+  }
+  .opt-radio {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--slate-dark);
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .opt.selected .opt-radio {
+    border-color: var(--navy);
+    background: var(--navy);
+  }
+  .opt.selected .opt-radio::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: white;
+  }
+  .opt-content {}
+  .opt-value {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+  .opt.selected .opt-value { color: var(--navy-light); }
+  .opt-text { font-size: 14px; color: var(--text); line-height: 1.4; }
+
+  /* SLIDER question */
+  .slider-wrap { padding: 8px 0; }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--slate-dark);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--navy);
+    border: 3px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+  .slider-value {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-top: 10px;
+  }
+  .slider-desc { text-align: center; font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+
+  /* NAV */
+  .dim-nav {
+    padding: 16px 24px;
+    border-top: 1px solid var(--slate);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn {
+    padding: 11px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-back {
+    background: transparent;
+    color: var(--text-soft);
+    border: 1.5px solid var(--slate-dark);
+  }
+  .btn-back:hover { border-color: var(--navy-light); color: var(--navy); }
+  .btn-next {
+    background: var(--navy);
+    color: white;
+    flex: 1;
+    max-width: 220px;
+  }
+  .btn-next:hover { background: var(--navy-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,31,61,0.25); }
+  .btn-next:disabled { background: var(--slate-dark); color: var(--text-soft); cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .answered-count {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+  .answered-count span { color: var(--navy); font-weight: 700; }
+
+  /* RESULT */
+  #result-section { display: none; }
+  .result-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(15,31,61,0.1);
+    margin-bottom: 20px;
+  }
+  .result-hero {
+    padding: 32px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .result-score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 12vw, 72px);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .result-max { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 16px; }
+  .result-profile-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .result-tagline { font-size: 13px; opacity: 0.75; line-height: 1.5; max-width: 360px; margin: 0 auto; }
+
+  /* Profile colors */
+  .profile-konservatif { background: linear-gradient(135deg, #1a4d3a, #2d7d52); color: white; }
+  .profile-moderat-konservatif { background: linear-gradient(135deg, #1a4060, #2563a8); color: white; }
+  .profile-moderat { background: linear-gradient(135deg, #3a3200, #c07b1a); color: white; }
+  .profile-moderat-agresif { background: linear-gradient(135deg, #4a1f00, #c04f1a); color: white; }
+  .profile-agresif { background: linear-gradient(135deg, #4a0f0f, #b83232); color: white; }
+
+  .badge-konservatif { background: rgba(255,255,255,0.2); color: white; }
+
+  .result-body { padding: 24px; }
+
+  .dim-score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .dim-score-item {
+    background: var(--slate);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .ds-name { font-size: 11px; font-weight: 600; color: var(--text-soft); margin-bottom: 4px; }
+  .ds-bar-bg { height: 5px; background: var(--slate-dark); border-radius: 99px; margin-bottom: 6px; overflow: hidden; }
+  .ds-bar-fill { height: 100%; border-radius: 99px; }
+  .ds-score { font-size: 13px; font-weight: 700; color: var(--text); }
+
+  .chart-wrap { position: relative; height: 260px; margin-bottom: 8px; }
+
+  .rekomendasi-card {
+    background: var(--slate);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .rek-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--navy);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .allocation-bars { display: flex; flex-direction: column; gap: 10px; }
+  .alloc-row { display: flex; align-items: center; gap: 12px; }
+  .alloc-label { font-size: 13px; font-weight: 500; color: var(--text); width: 140px; flex-shrink: 0; }
+  .alloc-bar-bg { flex: 1; height: 8px; background: var(--slate-dark); border-radius: 99px; overflow: hidden; }
+  .alloc-bar-fill { height: 100%; border-radius: 99px; }
+  .alloc-pct { font-size: 13px; font-weight: 700; color: var(--text); width: 36px; text-align: right; }
+
+  .insight-list { display: flex; flex-direction: column; gap: 10px; }
+  .insight-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background: white;
+    border-radius: 10px;
+    border-left: 3px solid var(--gold);
+  }
+  .insight-icon { font-size: 16px; flex-shrink: 0; }
+  .insight-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+
+  .cta-reset {
+    width: 100%;
+    padding: 14px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .cta-reset:hover { background: var(--navy-light); }
+
+  .disclaimer {
+    font-size: 11px;
+    color: var(--text-soft);
+    text-align: center;
+    line-height: 1.6;
+    padding: 16px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--slate-dark);
+    margin-top: 16px;
+  }
+
+  @media (max-width: 480px) {
+    .dim-score-grid { grid-template-columns: 1fr; }
+    .header { padding: 28px 20px 22px; }
+    .dim-header { padding: 16px 18px; }
+    .dim-body { padding: 18px; }
+    .dim-nav { padding: 14px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Alat Penilaian Mandiri</div>
+  <h1>Profil Risiko Investasi</h1>
+  <p>Kuesioner terstruktur untuk memahami toleransi, kapasitas, dan tujuan investasi Anda secara komprehensif.</p>
+</div>
+
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-meta">
+    <span class="progress-label" id="progressLabel">Dimensi 1 dari 6</span>
+    <span class="progress-pct" id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="dimension-dots" id="dimDots">
+    <div class="dim-dot active" id="dot-0"></div>
+    <div class="dim-dot" id="dot-1"></div>
+    <div class="dim-dot" id="dot-2"></div>
+    <div class="dim-dot" id="dot-3"></div>
+    <div class="dim-dot" id="dot-4"></div>
+    <div class="dim-dot" id="dot-5"></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- DIMENSI 1: Toleransi Psikologis -->
+  <div class="dim-card active" id="dim-0">
+    <div class="dim-header">
+      <div class="dim-icon">🧠</div>
+      <div class="dim-title-wrap">
+        <div class="dim-number">DIMENSI 01</div>
+        <div class="dim-title">Toleransi Psikologis</div>
+        <div class="dim-subtitle">Respons emosional terhadap kerugian & ketidakpastian</div>
+      </div>
+    </div>
+    <div class="dim-body">
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 1.1</div>
+        <div class="q-text">Bayangkan portofolio investasi Anda turun 20% dalam sebulan. Apa reaksi pertama Anda?</div>
+        <div class="options" data-qid="q1_1">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Panik dan segera jual semua aset untuk menghindari kerugian lebih lanjut</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Sangat khawatir, kemungkinan menjual sebagian untuk mengurangi risiko</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">Cemas, tapi menahan diri sambil menunggu dan memantau perkembangan</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Tenang, menganggap ini sebagai fluktuasi normal dan peluang beli</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Justru bersemangat menambah posisi karena harga sedang diskon</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 1.2</div>
+        <div class="q-text">Seberapa besar penurunan nilai portofolio (dalam %) yang masih bisa Anda terima tanpa mengganggu kualitas tidur Anda?</div>
+        <div class="slider-wrap">
+          <div class="slider-labels"><span>0% (tidak ada)</span><span>50% (setengah nilai)</span></div>
+          <input type="range" min="0" max="50" value="10" step="5" id="slider_q1_2">
+          <div class="slider-value" id="slider_q1_2_val">10%</div>
+          <div class="slider-desc" id="slider_q1_2_desc">Penurunan moderat</div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 1.3</div>
+        <div class="q-text">Dalam pengalaman Anda sebelumnya, bagaimana biasanya Anda merespons keputusan keuangan yang hasilnya mengecewakan?</div>
+        <div class="options" data-qid="q1_3">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Menyesal lama, sulit move on, dan menjadi sangat berhati-hati setelahnya</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Cukup terpukul tapi akhirnya bisa menerimanya setelah beberapa waktu</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">Kecewa sesaat, lalu fokus menganalisis apa yang bisa diperbaiki</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Menganggap sebagai pelajaran berharga dan langsung mencari peluang berikutnya</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dim-nav">
+      <div class="answered-count">Dijawab: <span id="ans-0">0</span>/3</div>
+      <button class="btn btn-next" id="next-0" onclick="nextDim(0)" disabled>Lanjut →</button>
+    </div>
+  </div>
+
+  <!-- DIMENSI 2: Kapasitas Keuangan -->
+  <div class="dim-card" id="dim-1">
+    <div class="dim-header">
+      <div class="dim-icon">💰</div>
+      <div class="dim-title-wrap">
+        <div class="dim-number">DIMENSI 02</div>
+        <div class="dim-title">Kapasitas Keuangan</div>
+        <div class="dim-subtitle">Kemampuan objektif menanggung kerugian finansial</div>
+      </div>
+    </div>
+    <div class="dim-body">
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 2.1</div>
+        <div class="q-text">Berapa bulan pengeluaran rutin yang tercakup oleh dana darurat Anda saat ini?</div>
+        <div class="options" data-qid="q2_1">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Kurang dari 1 bulan — belum punya dana darurat memadai</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">1–2 bulan pengeluaran</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">3–5 bulan pengeluaran (standar minimal)</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">6–11 bulan pengeluaran</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">12 bulan atau lebih — dana darurat sangat solid</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 2.2</div>
+        <div class="q-text">Berapa proporsi dana yang Anda investasikan dibanding total aset bersih Anda?</div>
+        <div class="options" data-qid="q2_2">
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Kurang dari 20% — investasi hanya sebagian kecil kekayaan</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">20–40% dari total aset bersih</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">40–60% dari total aset bersih</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">60–80% dari total aset bersih</div></div></div>
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Lebih dari 80% — hampir semua aset diinvestasikan</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 2.3</div>
+        <div class="q-text">Bagaimana kondisi kewajiban/utang Anda saat ini?</div>
+        <div class="options" data-qid="q2_3">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Cicilan bulanan melebihi 50% penghasilan — beban berat</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Cicilan 30–50% penghasilan — masih terbebani</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">Cicilan 10–30% penghasilan — dalam batas wajar</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Cicilan kurang dari 10% penghasilan — sangat ringan</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Bebas utang — tidak ada kewajiban cicilan</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dim-nav">
+      <button class="btn btn-back" onclick="prevDim(1)">← Kembali</button>
+      <div class="answered-count">Dijawab: <span id="ans-1">0</span>/3</div>
+      <button class="btn btn-next" id="next-1" onclick="nextDim(1)" disabled>Lanjut →</button>
+    </div>
+  </div>
+
+  <!-- DIMENSI 3: Horizon Waktu -->
+  <div class="dim-card" id="dim-2">
+    <div class="dim-header">
+      <div class="dim-icon">⏱️</div>
+      <div class="dim-title-wrap">
+        <div class="dim-number">DIMENSI 03</div>
+        <div class="dim-title">Horizon Waktu</div>
+        <div class="dim-subtitle">Jangka waktu investasi dan likuiditas yang dibutuhkan</div>
+      </div>
+    </div>
+    <div class="dim-body">
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 3.1</div>
+        <div class="q-text">Kapan Anda akan membutuhkan sebagian besar dana investasi ini untuk digunakan?</div>
+        <div class="options" data-qid="q3_1">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Dalam 1 tahun ke depan — segera dibutuhkan</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">1–3 tahun ke depan</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">3–7 tahun ke depan</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">7–15 tahun ke depan</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Lebih dari 15 tahun — investasi jangka sangat panjang</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 3.2</div>
+        <div class="q-text">Jika terjadi kondisi darurat tak terduga, apakah Anda memiliki sumber dana lain selain portofolio investasi ini?</div>
+        <div class="options" data-qid="q3_2">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Tidak ada — portofolio ini satu-satunya cadangan</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Sedikit — ada tapi tidak mencukupi bila darurat besar</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">Cukup — ada tabungan atau aset lain yang bisa diakses</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Memadai — dana darurat dan sumber lain tersedia dengan baik</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Sangat memadai — bisa menanggung darurat tanpa menyentuh investasi</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 3.3</div>
+        <div class="q-text">Berapa usia Anda saat ini?</div>
+        <div class="options" data-qid="q3_3">
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Di bawah 30 tahun — horizon waktu sangat panjang</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">30–40 tahun</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">41–50 tahun</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">51–60 tahun</div></div></div>
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Di atas 60 tahun — mendekati atau sudah pensiun</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dim-nav">
+      <button class="btn btn-back" onclick="prevDim(2)">← Kembali</button>
+      <div class="answered-count">Dijawab: <span id="ans-2">0</span>/3</div>
+      <button class="btn btn-next" id="next-2" onclick="nextDim(2)" disabled>Lanjut →</button>
+    </div>
+  </div>
+
+  <!-- DIMENSI 4: Pengetahuan & Pengalaman -->
+  <div class="dim-card" id="dim-3">
+    <div class="dim-header">
+      <div class="dim-icon">📚</div>
+      <div class="dim-title-wrap">
+        <div class="dim-number">DIMENSI 04</div>
+        <div class="dim-title">Pengetahuan & Pengalaman</div>
+        <div class="dim-subtitle">Literasi keuangan dan rekam jejak investasi</div>
+      </div>
+    </div>
+    <div class="dim-body">
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 4.1</div>
+        <div class="q-text">Produk investasi mana yang pernah Anda miliki atau gunakan secara aktif?</div>
+        <div class="options" data-qid="q4_1">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Hanya tabungan/deposito — belum pernah investasi</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Reksa dana pasar uang atau obligasi/sukuk ritel</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">Reksa dana campuran, saham bluechip, atau ETF</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Portofolio saham aktif, properti, atau investasi alternatif</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Derivatif, margin trading, aset kripto, atau instrumen kompleks lainnya</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 4.2</div>
+        <div class="q-text">Seberapa baik Anda memahami konsep: imbal hasil vs. risiko, diversifikasi, dan pengaruh suku bunga terhadap harga obligasi?</div>
+        <div class="options" data-qid="q4_2">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Belum familiar — istilah-istilah tersebut masih asing bagi saya</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Familiar di permukaan — tahu istilahnya tapi belum paham mendalam</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">Cukup paham — bisa menjelaskan dan mengaplikasikan dalam keputusan</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Sangat paham — bisa menganalisis portofolio secara mandiri</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 4.3</div>
+        <div class="q-text">Sudah berapa lama Anda aktif berinvestasi?</div>
+        <div class="options" data-qid="q4_3">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Belum pernah — ini pertama kali saya akan berinvestasi</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Kurang dari 2 tahun</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">2–5 tahun</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">5–10 tahun</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Lebih dari 10 tahun — investor berpengalaman</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dim-nav">
+      <button class="btn btn-back" onclick="prevDim(3)">← Kembali</button>
+      <div class="answered-count">Dijawab: <span id="ans-3">0</span>/3</div>
+      <button class="btn btn-next" id="next-3" onclick="nextDim(3)" disabled>Lanjut →</button>
+    </div>
+  </div>
+
+  <!-- DIMENSI 5: Tujuan Investasi -->
+  <div class="dim-card" id="dim-4">
+    <div class="dim-header">
+      <div class="dim-icon">🎯</div>
+      <div class="dim-title-wrap">
+        <div class="dim-number">DIMENSI 05</div>
+        <div class="dim-title">Tujuan Investasi</div>
+        <div class="dim-subtitle">Target return dan prioritas finansial</div>
+      </div>
+    </div>
+    <div class="dim-body">
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 5.1</div>
+        <div class="q-text">Apa tujuan utama investasi Anda saat ini?</div>
+        <div class="options" data-qid="q5_1">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Melindungi nilai uang dari inflasi — modal tidak boleh berkurang</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Mendapatkan penghasilan rutin (passive income) dari investasi</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">Pertumbuhan modal yang stabil untuk tujuan jangka menengah (pendidikan, rumah)</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Pertumbuhan modal maksimal untuk kebebasan finansial / pensiun dini</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Return tinggi agresif — siap risiko tinggi demi potensi keuntungan besar</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 5.2</div>
+        <div class="q-text">Berapa target return tahunan yang ingin Anda capai dari investasi?</div>
+        <div class="options" data-qid="q5_2">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Cukup mengalahkan inflasi (4–6% per tahun)</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">6–10% per tahun — sedikit di atas deposito</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">10–15% per tahun — pertumbuhan solid</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">15–25% per tahun — pertumbuhan agresif</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Di atas 25% per tahun — siap volatilitas sangat tinggi</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 5.3</div>
+        <div class="q-text">Mana pernyataan yang paling menggambarkan filosofi investasi Anda?</div>
+        <div class="options" data-qid="q5_3">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">"Lebih baik untung kecil tapi pasti daripada ambil risiko besar"</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">"Saya mau sedikit risiko asal imbal hasilnya lebih baik dari deposito"</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">"Saya nyaman dengan risiko sedang demi pertumbuhan yang bermakna"</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">"High risk, high reward — saya siap menghadapi fluktuasi signifikan"</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dim-nav">
+      <button class="btn btn-back" onclick="prevDim(4)">← Kembali</button>
+      <div class="answered-count">Dijawab: <span id="ans-4">0</span>/3</div>
+      <button class="btn btn-next" id="next-4" onclick="nextDim(4)" disabled>Lanjut →</button>
+    </div>
+  </div>
+
+  <!-- DIMENSI 6: Situasi Kehidupan -->
+  <div class="dim-card" id="dim-5">
+    <div class="dim-header">
+      <div class="dim-icon">🏠</div>
+      <div class="dim-title-wrap">
+        <div class="dim-number">DIMENSI 06</div>
+        <div class="dim-title">Situasi Kehidupan</div>
+        <div class="dim-subtitle">Faktor kontekstual yang mempengaruhi keputusan finansial</div>
+      </div>
+    </div>
+    <div class="dim-body">
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 6.1</div>
+        <div class="q-text">Bagaimana stabilitas penghasilan Anda saat ini?</div>
+        <div class="options" data-qid="q6_1">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Tidak stabil — penghasilan sangat fluktuatif atau tidak pasti</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Cukup stabil tapi ada ketidakpastian dalam 1–2 tahun ke depan</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">Stabil — gaji/pendapatan tetap dengan sedikit variasi</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Sangat stabil — PNS, TNI/Polri, atau karyawan senior dengan kontrak panjang</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Sangat stabil + memiliki multiple income stream yang beragam</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 6.2</div>
+        <div class="q-text">Berapa jumlah tanggungan finansial yang Anda tanggung saat ini?</div>
+        <div class="options" data-qid="q6_2">
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Tidak ada tanggungan — finansial sepenuhnya untuk diri sendiri</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">1 tanggungan</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">2–3 tanggungan</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">4–5 tanggungan</div></div></div>
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Lebih dari 5 tanggungan</div></div></div>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-label">Pertanyaan 6.3</div>
+        <div class="q-text">Apakah Anda memiliki proteksi finansial yang memadai (asuransi jiwa dan kesehatan)?</div>
+        <div class="options" data-qid="q6_3">
+          <div class="opt" data-val="1"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 1</div><div class="opt-text">Tidak ada proteksi sama sekali</div></div></div>
+          <div class="opt" data-val="2"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 2</div><div class="opt-text">Hanya BPJS Kesehatan</div></div></div>
+          <div class="opt" data-val="3"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 3</div><div class="opt-text">BPJS + asuransi swasta atau manfaat dari kantor</div></div></div>
+          <div class="opt" data-val="4"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 4</div><div class="opt-text">Proteksi lengkap: jiwa, kesehatan, dan kecelakaan</div></div></div>
+          <div class="opt" data-val="5"><div class="opt-radio"></div><div class="opt-content"><div class="opt-value">SKOR 5</div><div class="opt-text">Proteksi komprehensif termasuk critical illness dan disability coverage</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dim-nav">
+      <button class="btn btn-back" onclick="prevDim(5)">← Kembali</button>
+      <div class="answered-count">Dijawab: <span id="ans-5">0</span>/3</div>
+      <button class="btn btn-next" id="next-5" onclick="calculateResult()" disabled>Lihat Hasil →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+    <div class="result-card">
+      <div class="result-hero" id="resultHero">
+        <div class="result-badge" id="resultBadge">Profil Risiko</div>
+        <div class="result-score-big" id="resultScore">-</div>
+        <div class="result-max">dari 100 poin</div>
+        <div class="result-profile-name" id="resultName">-</div>
+        <div class="result-tagline" id="resultTagline">-</div>
+      </div>
+      <div class="result-body">
+        <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:14px;">Skor per Dimensi</div>
+        <div class="dim-score-grid" id="dimScoreGrid"></div>
+
+        <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:10px;">Visualisasi Profil</div>
+        <div class="chart-wrap">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="rekomendasi-card">
+      <div class="rek-title">📊 Rekomendasi Alokasi Aset</div>
+      <div class="allocation-bars" id="allocBars"></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-body">
+        <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:14px;">💡 Wawasan & Catatan Penting</div>
+        <div class="insight-list" id="insightList"></div>
+      </div>
+    </div>
+
+    <button class="cta-reset" onclick="resetAll()">🔄 Ulangi Penilaian</button>
+
+    <div class="disclaimer">
+      ⚠️ <strong>Disclaimer:</strong> Hasil penilaian ini bersifat edukatif dan tidak merupakan saran investasi profesional. Keputusan investasi tetap harus mempertimbangkan kondisi keuangan pribadi secara menyeluruh dan bila perlu dikonsultasikan dengan perencana keuangan berlisensi.
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DIMS = 6;
+let currentDim = 0;
+const answers = {};
+
+// Slider setup
+const slider = document.getElementById('slider_q1_2');
+const sliderVal = document.getElementById('slider_q1_2_val');
+const sliderDesc = document.getElementById('slider_q1_2_desc');
+const sliderDescs = {0:'Tidak toleran sama sekali',5:'Sangat rendah',10:'Rendah',15:'Moderat-rendah',20:'Moderat',25:'Moderat-tinggi',30:'Cukup tinggi',35:'Tinggi',40:'Sangat tinggi',45:'Ekstrem',50:'Maksimal'};
+function updateSlider() {
+  const v = parseInt(slider.value);
+  sliderVal.textContent = v + '%';
+  sliderDesc.textContent = sliderDescs[v] || 'Moderat';
+  // Map slider to score 1-5
+  const score = v <= 5 ? 1 : v <= 10 ? 2 : v <= 20 ? 3 : v <= 35 ? 4 : 5;
+  answers['q1_2'] = score;
+  updateDimNav(0);
+}
+slider.addEventListener('input', updateSlider);
+// init slider as answered
+answers['q1_2'] = 2;
+
+// Option click handler
+document.querySelectorAll('.options').forEach(opts => {
+  opts.querySelectorAll('.opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const qid = opts.dataset.qid;
+      const val = parseInt(opt.dataset.val);
+      opts.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      answers[qid] = val;
+      // find dim index
+      const dimEl = opts.closest('.dim-card');
+      const dimIdx = parseInt(dimEl.id.split('-')[1]);
+      updateDimNav(dimIdx);
+    });
+  });
+});
+
+function getQidsForDim(d) {
+  const map = {
+    0: ['q1_1','q1_2','q1_3'],
+    1: ['q2_1','q2_2','q2_3'],
+    2: ['q3_1','q3_2','q3_3'],
+    3: ['q4_1','q4_2','q4_3'],
+    4: ['q5_1','q5_2','q5_3'],
+    5: ['q6_1','q6_2','q6_3'],
+  };
+  return map[d];
+}
+
+function updateDimNav(d) {
+  const qids = getQidsForDim(d);
+  const answered = qids.filter(q => answers[q] !== undefined).length;
+  const ansEl = document.getElementById('ans-' + d);
+  if (ansEl) ansEl.textContent = answered;
+  const nextBtn = document.getElementById('next-' + d);
+  if (nextBtn) nextBtn.disabled = answered < qids.length;
+}
+
+function updateProgress() {
+  const totalQ = 18;
+  const answered = Object.keys(answers).length;
+  const pct = Math.round((currentDim / DIMS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressLabel').textContent = `Dimensi ${currentDim + 1} dari ${DIMS}`;
+
+  // gradient based on progress
+  const fills = ['#2D7D52,#5ba882','#2563a8,#4a90d9','#c07b1a,#e8a030','#c04f1a,#e07030','#b83232,#e05050'];
+  const fi = Math.min(currentDim, 4);
+  document.getElementById('progressFill').style.background = `linear-gradient(90deg, ${fills[fi]})`;
+
+  for (let i = 0; i < DIMS; i++) {
+    const dot = document.getElementById('dot-' + i);
+    dot.className = 'dim-dot' + (i === currentDim ? ' active' : i < currentDim ? ' done' : '');
+  }
+}
+
+function showDim(d) {
+  document.querySelectorAll('.dim-card').forEach(c => c.classList.remove('active'));
+  const target = document.getElementById('dim-' + d);
+  if (target) { target.classList.add('active'); target.scrollIntoView({behavior:'smooth', block:'start'}); }
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'block';
+  currentDim = d;
+  updateProgress();
+  updateDimNav(d);
+}
+
+function nextDim(d) { if (d < DIMS - 1) showDim(d + 1); }
+function prevDim(d) { if (d > 0) showDim(d - 1); }
+
+// init
+updateProgress();
+updateDimNav(0);
+
+// SCORING
+function getDimScore(d) {
+  const qids = getQidsForDim(d);
+  const total = qids.reduce((s, q) => s + (answers[q] || 0), 0);
+  const max = {0:14, 1:15, 2:15, 3:14, 4:14, 5:15}[d]; // sum of max per q
+  return { raw: total, max, pct: Math.round((total / max) * 100) };
+}
+
+const PROFILES = [
+  { name: 'Konservatif', key: 'konservatif', min: 0, max: 30, tagline: 'Prioritas utama Anda adalah keamanan modal. Anda lebih memilih kepastian meski imbal hasil rendah, dan merasa tidak nyaman dengan fluktuasi nilai investasi.', color: '#2D7D52' },
+  { name: 'Moderat Konservatif', key: 'moderat-konservatif', min: 31, max: 45, tagline: 'Anda menerima sedikit risiko untuk imbal hasil yang lebih baik, namun tetap mengutamakan stabilitas dan perlindungan modal sebagai fondasi.', color: '#2563a8' },
+  { name: 'Moderat', key: 'moderat', min: 46, max: 60, tagline: 'Anda memiliki keseimbangan yang baik antara keinginan untuk bertumbuh dan kemampuan menerima risiko. Diversifikasi adalah kunci strategi Anda.', color: '#c07b1a' },
+  { name: 'Moderat Agresif', key: 'moderat-agresif', min: 61, max: 75, tagline: 'Anda berorientasi pada pertumbuhan jangka panjang dan mampu mentolerir volatilitas yang cukup signifikan demi mencapai target return yang lebih tinggi.', color: '#c04f1a' },
+  { name: 'Agresif', key: 'agresif', min: 76, max: 100, tagline: 'Anda seorang investor berani yang berorientasi pada maksimalisasi return. Anda memahami dan siap menghadapi risiko tinggi, termasuk potensi kerugian besar.', color: '#b83232' },
+];
+
+const ALLOCATIONS = {
+  'konservatif': [
+    { name: 'Deposito & Pasar Uang', pct: 40, color: '#2D7D52' },
+    { name: 'Obligasi/Sukuk Ritel', pct: 35, color: '#4a90d9' },
+    { name: 'Reksa Dana Pendapatan Tetap', pct: 15, color: '#c07b1a' },
+    { name: 'Emas', pct: 8, color: '#e8c96a' },
+    { name: 'Saham/Ekuitas', pct: 2, color: '#b83232' },
+  ],
+  'moderat-konservatif': [
+    { name: 'Deposito & Pasar Uang', pct: 25, color: '#2D7D52' },
+    { name: 'Obligasi/Sukuk', pct: 35, color: '#4a90d9' },
+    { name: 'Reksa Dana Campuran', pct: 20, color: '#c07b1a' },
+    { name: 'Emas', pct: 10, color: '#e8c96a' },
+    { name: 'Saham/Ekuitas', pct: 10, color: '#b83232' },
+  ],
+  'moderat': [
+    { name: 'Deposito & Pasar Uang', pct: 15, color: '#2D7D52' },
+    { name: 'Obligasi/Sukuk', pct: 25, color: '#4a90d9' },
+    { name: 'Reksa Dana Campuran', pct: 25, color: '#c07b1a' },
+    { name: 'Emas', pct: 10, color: '#e8c96a' },
+    { name: 'Saham/Ekuitas', pct: 25, color: '#b83232' },
+  ],
+  'moderat-agresif': [
+    { name: 'Deposito & Pasar Uang', pct: 5, color: '#2D7D52' },
+    { name: 'Obligasi/Sukuk', pct: 15, color: '#4a90d9' },
+    { name: 'Reksa Dana Saham', pct: 20, color: '#c07b1a' },
+    { name: 'Emas', pct: 10, color: '#e8c96a' },
+    { name: 'Saham/Ekuitas', pct: 50, color: '#b83232' },
+  ],
+  'agresif': [
+    { name: 'Deposito & Pasar Uang', pct: 5, color: '#2D7D52' },
+    { name: 'Obligasi/Sukuk', pct: 5, color: '#4a90d9' },
+    { name: 'Reksa Dana Saham', pct: 15, color: '#c07b1a' },
+    { name: 'Emas', pct: 5, color: '#e8c96a' },
+    { name: 'Saham/Ekuitas & Alternatif', pct: 70, color: '#b83232' },
+  ],
+};
+
+const INSIGHTS = {
+  'konservatif': [
+    { icon: '✅', text: 'Fokus pada instrumen berlabel pemerintah: ORI, SR, SBN, dan SBR untuk kombinasi keamanan + imbal hasil di atas deposito.' },
+    { icon: '🏦', text: 'Deposito di bank besar (terjamin LPS hingga Rp2 M) adalah fondasi portofolio yang ideal untuk Anda.' },
+    { icon: '⚠️', text: 'Hindari produk dengan klaim imbal hasil sangat tinggi tanpa underlying yang jelas — sesuaikan dengan kenyamanan psikologis Anda.' },
+    { icon: '📈', text: 'Pertimbangkan emas fisik atau digi-emas sebagai lindung nilai inflasi dengan volatilitas yang masih terkontrol.' },
+  ],
+  'moderat-konservatif': [
+    { icon: '⚖️', text: 'Kombinasi sukuk ritel + reksa dana pendapatan tetap dapat memberikan imbal hasil 6–9% per tahun dengan risiko moderat.' },
+    { icon: '🏗️', text: 'Bangun "piramida aset": dasar dari instrumen aman, bagian tengah dari obligasi, puncak dari ekuitas kecil.' },
+    { icon: '🔄', text: 'Lakukan rebalancing setiap 6–12 bulan untuk menjaga proporsi alokasi sesuai target.' },
+    { icon: '📚', text: 'Tingkatkan literasi di instrumen ekuitas secara bertahap — reksa dana indeks adalah entry point yang baik.' },
+  ],
+  'moderat': [
+    { icon: '🌐', text: 'Diversifikasi lintas kelas aset adalah kekuatan profil moderat — jangan terlalu berkonsentrasi di satu instrumen.' },
+    { icon: '📅', text: 'Strategi Dollar/Rupiah Cost Averaging (DCA) bulanan sangat cocok untuk profil Anda dalam berinvestasi saham atau reksa dana.' },
+    { icon: '🎯', text: 'Tetapkan tujuan yang spesifik per "bucket" investasi: dana pensiun, pendidikan anak, dll, agar alokasi lebih terarah.' },
+    { icon: '📊', text: 'ETF indeks seperti IHSG atau S&P500 (via reksa dana global) bisa menjadi komponen saham yang efisien dan hemat biaya.' },
+  ],
+  'moderat-agresif': [
+    { icon: '📈', text: 'Saham bluechip dan reksa dana saham adalah inti portofolio Anda — pilih yang fundamentalnya kuat untuk jangka panjang.' },
+    { icon: '🌍', text: 'Diversifikasi geografis dengan reksa dana global dapat mengurangi risiko konsentrasi domestik.' },
+    { icon: '⏳', text: 'Kunci profil ini adalah disiplin jangka panjang — jangan tergoda oleh noise pasar jangka pendek.' },
+    { icon: '🛡️', text: 'Pertahankan 5–15% di aset defensif (obligasi/emas) sebagai "bantalan" saat pasar koreksi tajam.' },
+  ],
+  'agresif': [
+    { icon: '🚀', text: 'Anda memiliki kapasitas untuk mengoptimalkan pertumbuhan jangka panjang — pastikan horizon investasi memang panjang (10+ tahun).' },
+    { icon: '🧩', text: 'Stock picking individual saham membutuhkan riset mendalam — pertimbangkan reksa dana saham aktif atau indeks sebagai alternatif yang lebih efisien.' },
+    { icon: '🔥', text: 'Pastikan dana darurat Anda benar-benar aman dan terpisah — profil agresif sangat rentan bila tidak memiliki bantalan likuiditas.' },
+    { icon: '⚠️', text: 'Toleransi psikologis dan kapasitas keuangan harus sejajar — jangan investasi agresif hanya karena "tahu risikonya" tapi tidak siap menanggungnya secara finansial.' },
+  ],
+};
+
+function calculateResult() {
+  document.querySelectorAll('.dim-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('progressWrap').style.display = 'none';
+
+  // compute scores
+  const dimScores = [];
+  let totalRaw = 0, totalMax = 0;
+  for (let d = 0; d < DIMS; d++) {
+    const s = getDimScore(d);
+    dimScores.push(s);
+    totalRaw += s.raw;
+    totalMax += s.max;
+  }
+  const totalPct = Math.round((totalRaw / totalMax) * 100);
+
+  const profile = PROFILES.find(p => totalPct >= p.min && totalPct <= p.max) || PROFILES[2];
+
+  // result hero
+  const hero = document.getElementById('resultHero');
+  hero.className = `result-hero profile-${profile.key}`;
+  document.getElementById('resultBadge').textContent = 'Profil Risiko Anda';
+  document.getElementById('resultBadge').className = 'result-badge badge-konservatif';
+  document.getElementById('resultScore').textContent = totalPct;
+  document.getElementById('resultName').textContent = profile.name;
+  document.getElementById('resultTagline').textContent = profile.tagline;
+
+  // dim scores grid
+  const dimNames = ['Toleransi Psikologis','Kapasitas Keuangan','Horizon Waktu','Pengetahuan & Pengalaman','Tujuan Investasi','Situasi Kehidupan'];
+  const grid = document.getElementById('dimScoreGrid');
+  grid.innerHTML = '';
+  dimScores.forEach((s, i) => {
+    const pct = s.pct;
+    const color = pct < 40 ? '#b83232' : pct < 60 ? '#c07b1a' : '#2D7D52';
+    grid.innerHTML += `<div class="dim-score-item">
+      <div class="ds-name">${dimNames[i]}</div>
+      <div class="ds-bar-bg"><div class="ds-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="ds-score">${pct}/100</div>
+    </div>`;
+  });
+
+  // radar chart
+  if (window._radarChart) window._radarChart.destroy();
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  window._radarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: dimNames.map(n => n.length > 14 ? n.split(' ').slice(0,2).join('\n') : n),
+      datasets: [{
+        label: 'Profil Anda',
+        data: dimScores.map(s => s.pct),
+        backgroundColor: profile.color + '33',
+        borderColor: profile.color,
+        borderWidth: 2,
+        pointBackgroundColor: profile.color,
+        pointRadius: 5,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 10 } }, pointLabels: { font: { size: 11, family: 'Inter' } } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // allocations
+  const alloc = ALLOCATIONS[profile.key];
+  const allocBars = document.getElementById('allocBars');
+  allocBars.innerHTML = '';
+  alloc.forEach(a => {
+    allocBars.innerHTML += `<div class="alloc-row">
+      <div class="alloc-label">${a.name}</div>
+      <div class="alloc-bar-bg"><div class="alloc-bar-fill" style="width:${a.pct}%;background:${a.color}"></div></div>
+      <div class="alloc-pct">${a.pct}%</div>
+    </div>`;
+  });
+
+  // insights
+  const insights = INSIGHTS[profile.key];
+  const il = document.getElementById('insightList');
+  il.innerHTML = '';
+  insights.forEach(ins => {
+    il.innerHTML += `<div class="insight-item"><div class="insight-icon">${ins.icon}</div><div class="insight-text">${ins.text}</div></div>`;
+  });
+
+  document.getElementById('result-section').style.display = 'block';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function resetAll() {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  answers['q1_2'] = 2;
+  slider.value = 10;
+  updateSlider();
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'block';
+  showDim(0);
+}
+</script>
+</body>
+</html>
